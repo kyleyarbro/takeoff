@@ -1,11 +1,12 @@
-CLEAR PATH TAKEOFF — MVP v3 (FREE)
+CLEAR PATH TAKEOFF — MVP v5 (FIX: Open PDF does nothing)
 
-Fixes for: "file picker opens, I select a PDF, but nothing loads"
-- PDF.js worker is disabled for better iOS/Safari reliability.
-- Shows file name/size in the header.
-- Shows an on-screen toast with the exact error if PDF loading fails.
+Why it happened:
+- PDF.js is loaded via an ES module (pdf.min.mjs). That module loads asynchronously.
+- The old app.js touched pdfjsLib immediately, which could crash the script before event handlers attached.
 
-Troubleshooting:
-1) Make sure you're opening this from a real URL (GitHub Pages) or a local server (http://localhost:8000), not file://
-2) Make sure you're selecting an actual .pdf from Files, not a photo.
-3) If you still get a toast error, screenshot it and send it to me.
+Fix:
+- app.js now only references window.pdfjsLib at the moment you load a PDF, and shows a toast if it's still loading.
+
+Deploy:
+- Replace files in your GitHub Pages repo root with these.
+- Hard refresh (Cmd+Shift+R) on Mac.

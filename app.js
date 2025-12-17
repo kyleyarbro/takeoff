@@ -1,13 +1,9 @@
+if (!window.Konva) { console.warn('Konva failed to load'); }
 // NOTE: iOS Safari + GitHub Pages can sometimes block PDF.js web worker loading.
 // Disabling the worker makes loading more reliable (a bit slower for huge PDFs).
 if (window.pdfjsLib) {
-  try { pdfjsLib.disableWorker = true; } catch(e) {}
+  try { window.window.pdfjsLib.disableWorker = true; } catch(e) {}
 }
-
-if (!window.pdfjsLib) { alert("PDF.js failed to load. Check your internet connection and refresh."); }
-
-pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.6.82/pdf.worker.min.js";
-
 const els = {
   openBtn: document.getElementById("openBtn"),
   file: document.getElementById("file"),
@@ -166,6 +162,8 @@ function updateSummary(){
 }
 
 async function loadPdf(file){
+  if (!window.pdfjsLib) { toast('PDF.js is still loading. Refresh the page and try again.'); return; }
+
   try {
     if (els.fileStatus) els.fileStatus.textContent = `${file.name} (${Math.round(file.size/1024)} KB)`;
   } catch(e) {}
@@ -173,7 +171,7 @@ async function loadPdf(file){
   const ab = await file.arrayBuffer();
   let loadingTask;
   try {
-    loadingTask = pdfjsLib.getDocument({data: ab});
+    loadingTask = window.pdfjsLib.getDocument({data: ab});
     pdfDoc = await loadingTask.promise;
   } catch (err) {
     console.error(err);
